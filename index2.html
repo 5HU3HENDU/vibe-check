@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>School of Adults | An Interactive Mindmap</title>
   <style>
-    /* Basic CSS to make the mindmap fill the screen and look clean */
     body, html {
       margin: 0;
       padding: 0;
@@ -18,68 +17,61 @@
       width: 100%;
       height: 100%;
     }
-    /* Simple loading text */
-    #loading {
+    #message-box {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: 1.5rem;
-      color: #888;
+      font-size: 1.2rem;
+      color: #555;
+      background-color: #fff;
+      padding: 20px 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      text-align: center;
     }
   </style>
 </head>
 <body>
-
-  <!-- This is where the mindmap will be drawn. -->
   <svg id="mindmap"></svg>
-  <div id="loading">Loading Mindmap...</div>
+  <div id="message-box">Loading Mindmap...</div>
 
-  <!-- Load the required JavaScript libraries from a CDN (Content Delivery Network) -->
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://cdn.jsdelivr.net/npm/markmap-view@0.15.4"></script>
 
   <script>
-    // This is an immediately-invoked async function to load and render the mindmap.
     (async () => {
-      // 1. Get the necessary components from the global `markmap` object
       const { Transformer } = markmap;
       const { Markmap, loadCSS, loadJS } = markmap;
-
-      const loadingElement = document.getElementById('loading');
+      const messageBox = document.getElementById('message-box');
       
       try {
-        // 2. Fetch the content of your Markdown file.
-        // For this to work, mindmap.md must be in the same folder as index.html
         const response = await fetch('mindmap.md');
         if (!response.ok) {
-            throw new Error('Network response was not ok');
+            throw new Error(`HTTP error! Status: ${response.status}`);
         }
         const markdownContent = await response.text();
 
-        // 3. Create a Transformer instance to process the Markdown
         const transformer = new Transformer();
-
-        // 4. Transform the Markdown text into a data structure that Markmap can use
         const { root, features } = transformer.transform(markdownContent);
         
-        // 5. Load any extra assets required by the content (e.g., for math or code highlighting)
         const { styles, scripts } = transformer.getUsedAssets(features);
         if (styles) loadCSS(styles);
         if (scripts) loadJS(scripts, { getMarkmap: () => Markmap });
         
-        // Hide the loading message
-        loadingElement.style.display = 'none';
-
-        // 6. Create the interactive mindmap in the <svg id="mindmap"> element
+        messageBox.style.display = 'none';
         Markmap.create('#mindmap', null, root);
 
       } catch (error) {
         console.error('Error loading or rendering mindmap:', error);
-        loadingElement.textContent = 'Failed to load mindmap. Check the console for details.';
+        messageBox.innerHTML = `
+          <strong>Failed to load mindmap.</strong><br>
+          <small>This is common when opening the file directly from your computer. Please try viewing it through a server (like GitHub Pages).</small>
+        `;
       }
     })();
   </script>
 </body>
 </html>
+
 
